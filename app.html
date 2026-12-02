@@ -863,15 +863,15 @@ const API=["https://cal.vseti-site.ru/zapis-6baf1297ade9/", "https://olga-api.15
 let APB=0; try{ const v=+localStorage.getItem('olga_api'); if(API[v]!==undefined) APB=v; }catch(e){}
 async function apiGet(path,ms){ let last=0;
   for(const i of [APB].concat(API.map((_,k)=>k).filter(k=>k!==APB))){
-    const ac=(typeof AbortController==='function')?new AbortController():null, tm=setTimeout(()=>{ try{ ac&&ac.abort(); }catch(e){} },ms||5000);
+    const ac=(typeof AbortController==='function')?new AbortController():null, tm=setTimeout(()=>{ try{ ac&&ac.abort(); }catch(e){} },API.length>1?(ms||5000):30000);
     try{ const q=await fetch(API[i]+path,{cache:'no-store',signal:ac?ac.signal:undefined}); clearTimeout(tm);
       if(i!==APB){ APB=i; try{ localStorage.setItem('olga_api',String(i)); }catch(e){} } return q; }
     catch(e){ clearTimeout(tm); last=e; } }
   throw last; }
 const apiAbs=u=>{ try{ return new URL(u,API[APB]?API[APB]:location.href).href; }catch(e){ return u; } };
 // метка в журнал московского сервера: что нажали и видит ли страница Telegram — без имён и данных записи
-function ev(k){ const u=API[APB]+'ev.gif?k='+encodeURIComponent(k)+'&tg='+(TG?1:0)+'&id='+(INTG?1:0)+'&kb='+(FROMKB?1:0)+'&d='+(TG&&TG.initData?1:0)+'&p='+encodeURIComponent((TG&&TG.platform)||'')+'&m='+(QS.get('src')||'kb')+'&t='+Date.now();
-  try{ if(navigator.sendBeacon&&navigator.sendBeacon(u)) return; }catch(e){} try{ new Image().src=u; }catch(e){} }
+function ev(k){ const u='ev.gif?k='+encodeURIComponent(k)+'&tg='+(TG?1:0)+'&id='+(INTG?1:0)+'&kb='+(FROMKB?1:0)+'&d='+(TG&&TG.initData?1:0)+'&p='+encodeURIComponent((TG&&TG.platform)||'')+'&m='+(QS.get('src')||'kb')+'&t='+Date.now();
+  API.forEach(b=>{ try{ if(navigator.sendBeacon&&navigator.sendBeacon(b+u)) return; }catch(e){} try{ new Image().src=b+u; }catch(e){} }); }
 function send(obj){
   ev(obj.k);
   if(TXON&&!(obj.k==='adm'&&linkOf(obj).length>64)) return txGo(linkOf(obj), TT[obj.k]||'Ольга');
