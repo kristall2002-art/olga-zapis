@@ -370,6 +370,9 @@ body.deep .hm{display:flex}
 /* внизу ответа бота: «Мои записи» и «Домой» (слово Сергея 01.12.2026) */
 .rnav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .rnav.one{grid-template-columns:1fr}
+/* «Написать Ольге» — внизу каждого экрана и под ответом бота: связаться с Ольгой можно всегда (слово Сергея 02.12.2026) */
+.olgaend{padding-top:0}
+.rnav.olga{margin-top:8px}
 .rnav button{min-height:3rem;border-radius:.875rem;background:var(--chip);color:var(--blue);font-weight:500;font-size:1rem;text-align:center;padding:.375rem .5rem}
 /* праздничный экран после оплаты брони: поздравление и анкета (слово Сергея 01.12.2026) */
 .yay{position:fixed;inset:0;z-index:90;background:rgba(22,33,58,.55);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .3s}
@@ -464,19 +467,19 @@ html.dk .yay .form b{color:#8ae6c3}
     </div>
   </section>
   <section class="screen form" id="book"><div class="body"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Запись</h2></div>
-    <div class="pad" style="padding-top:2px"><div id="zsteps"></div><div class="zt">Выберите услугу — можно несколько</div><div class="zg" id="zg"></div><div id="zsum"></div></div></div>
+    <div class="pad" style="padding-top:2px"><div id="zsteps"></div><div class="zt">Выберите услугу — можно несколько</div><div class="zg" id="zg"></div><div id="zsum"></div></div><div class="pad olgaend"><button class="big ghost" data-olga>💬 Написать Ольге</button></div></div>
     <div class="foot"><button class="big" id="zgo" disabled>Выберите услугу</button></div></section>
-  <section class="screen" id="svc"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Услуги и цены</h2></div><div class="pad" id="svclist"></div></section>
+  <section class="screen" id="svc"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Услуги и цены</h2></div><div class="pad" id="svclist"></div><div class="pad olgaend"><button class="big ghost" data-olga>💬 Написать Ольге</button></div></section>
   <section class="screen form detail" id="detail"></section>
   <section class="screen" id="cal"><iframe class="cal" id="calf" title="Календарь"></iframe><button class="calback" data-back>‹ назад</button></section>
   <section class="screen" id="port"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Портфолио</h2></div>
-    <div class="pad grid3" id="pgrid"></div><div class="pad" style="padding-top:0" id="portrev"></div></section>
-  <section class="screen" id="my"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Мои записи</h2></div><div class="pad" id="mylist"></div></section>
-  <section class="screen" id="faq"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Частые вопросы</h2></div><div class="pad" id="faqlist"></div></section>
-  <section class="screen" id="rev"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Отзывы</h2></div><div class="pad" id="revlist"></div></section>
+    <div class="pad grid3" id="pgrid"></div><div class="pad" style="padding-top:0" id="portrev"></div><div class="pad olgaend"><button class="big ghost" data-olga>💬 Написать Ольге</button></div></section>
+  <section class="screen" id="my"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Мои записи</h2></div><div class="pad" id="mylist"></div><div class="pad olgaend"><button class="big ghost" data-olga>💬 Написать Ольге</button></div></section>
+  <section class="screen" id="faq"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Частые вопросы</h2></div><div class="pad" id="faqlist"></div><div class="pad olgaend"><button class="big ghost" data-olga>💬 Написать Ольге</button></div></section>
+  <section class="screen" id="rev"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Отзывы</h2></div><div class="pad" id="revlist"></div><div class="pad olgaend"><button class="big ghost" data-olga>💬 Написать Ольге</button></div></section>
   <section class="screen" id="cont"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Написать Ольге</h2></div><div class="pad" id="contbox"></div></section>
-  <section class="screen" id="maxs"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Я в MAX</h2></div><div class="pad" id="maxbox"></div></section>
-  <section class="screen" id="pay"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Оплата</h2></div><div class="pad" id="paybox"></div></section>
+  <section class="screen" id="maxs"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Я в MAX</h2></div><div class="pad" id="maxbox"></div><div class="pad olgaend"><button class="big ghost" data-olga>💬 Написать Ольге</button></div></section>
+  <section class="screen" id="pay"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Оплата</h2></div><div class="pad" id="paybox"></div><div class="pad olgaend"><button class="big ghost" data-olga>💬 Написать Ольге</button></div></section>
   <section class="screen" id="res"><div class="bar"><button class="back" data-back>‹ Назад</button><h2 id="resh">Ольга</h2></div><div class="pad" id="resbox"></div></section>
   <section class="screen" id="adm"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Кабинет Ольги</h2><button class="amb" data-amore>⋯ Ещё</button></div><div class="pad" style="padding-top:4px" id="admbox"></div></section>
   <section class="screen" id="msgs"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Сообщения бота</h2></div><div class="pad" id="msgsbox"><div class="empty">Здесь — ответы бота на ваши нажатия в кабинете: те же сообщения, что приходят в чат.<br><br>Уведомления о новых заявках, тревоги и вечерний отчёт бот присылает в чат.</div><button class="big" data-chat>💬 Открыть чат с ботом</button></div></section>
@@ -910,10 +913,10 @@ const canAsk=()=>!!(TG&&TG.requestWriteAccess)&&(!TG.isVersionAtLeast||TG.isVers
 function askWrite(){ return new Promise(res=>{ let done=0; const fin=v=>{ if(done) return; done=1; if(v) WA=true; res(!!v); };
   try{ if(!canAsk()) return fin(false); TG.requestWriteAccess(ok=>fin(ok)); setTimeout(()=>fin(false),90000); }catch(e){ fin(false); } }); }
 function nwShow(p,title){ NWP=[p,title];
-  resShow(title,'<div class="empty">Чтобы бот Ольги мог ответить вам здесь и прислать подтверждение записи и ссылку на оплату, разрешите ему писать вам — Telegram спросит одной кнопкой.<br><br><button class="big" data-wa>Разрешить сообщения</button><div style="height:10px"></div><button class="big ghost" data-chat>Открыть чат с ботом</button></div><div class="rnav one"><button data-home>🏠 Домой</button></div>'); }
+  resShow(title,'<div class="empty">Чтобы отправить заявку, нажмите «Разрешить сообщения» — Telegram спросит одной кнопкой. Туда бот пришлёт подтверждение Ольги и ссылку на оплату, а заявка уйдёт сама.<br><br><button class="big" data-wa>Разрешить сообщения</button><div style="height:10px"></div><button class="big ghost" data-olga>💬 Написать Ольге</button></div><div class="rnav one"><button data-home>🏠 Домой</button></div>'); }
 function resShow(title,html){ RT=title||RT; $('resh').textContent=RT; $('resbox').innerHTML=html; if(stack[stack.length-1]!=='res') show('res'); $('res').scrollTop=0; }
 async function txGo(p,title,quiet){
-  if(INTG&&!WA&&!quiet&&!NOWA.test(p)&&canAsk()){ if(!(await askWrite())){ nwShow(p,title); return null; } }
+  if(INTG&&!WA&&!quiet&&/^zp-/.test(p)&&canAsk()){ if(!(await askWrite())){ nwShow(p,title); return null; } }
   const my=++RQ, r=rid();
   if(!quiet) resShow(title,'<div class="wait"><i></i>Секунду…</div>');
   try{ const q=await apiGet('tx?p='+encodeURIComponent(p)+'&d='+encodeURIComponent(TXD)+'&r='+r); if(!q.ok&&q.status!==204) throw 0; }
@@ -937,6 +940,7 @@ function safeHtml(t,isHtml){
 }
 function resRender(j){
   let h='';
+  if(j.nws){ WA=false; NWP=null; h+='<div class="pw">Ответ Ольги и подтверждения придут в чат с ботом — нажмите «Разрешить сообщения», и Telegram спросит одной кнопкой.<div style="height:8px"></div><button class="big" data-wa>Разрешить сообщения</button></div>'; }
   if(j.err) h+=`<div class="pw">${esc(j.err)}</div><button class="big ghost" data-go="cont">💬 Написать Ольге</button><div style="height:10px"></div>`;
   if(j.cert) h+=`<div class="cert"><img src="${esc(apiAbs(j.cert.png))}" alt="Сертификат"><button class="big" data-open="${esc(apiAbs(j.cert.pdf))}">Скачать PDF</button></div><div style="height:10px"></div>`;
   if(j.text) h+=`<div class="rm">${esc(j.text)}</div>`;
@@ -958,6 +962,7 @@ function resRender(j){
   // запись: шаг 3 «Заявка»; заявка ушла Ольге или бронь оплачена — все шаги пройдены
   if(RT==='Запись') h=stepsHtml(/Заявка у Ольги|[Оо]плата подтверждена|Бронь подтверждена|Спасибо за запись/.test(all)?4:3)+h;
   // внизу всегда: «Мои записи» и «Домой» (слово Сергея 01.12.2026: после брони не листать назад шесть экранов)
+  if(RT!=='Написать Ольге'&&!/data-olga|data-qb="[^"]*\|ow"/.test(h)) h+='<div class="rnav one olga"><button data-olga>💬 Написать Ольге</button></div>';
   h+=(RT==='Мои записи'||/data-qb="[^"]*\|z:me"/.test(h))?'<div class="rnav one"><button data-home>🏠 Домой</button></div>'   // «Мои записи» уже есть у бота
     :'<div class="rnav"><button data-mine>🗓 Мои записи</button><button data-home>🏠 Домой</button></div>';
   resShow(RT,h);
@@ -1227,7 +1232,7 @@ function renderDetail(){
     <div class="price">${money(DT)} <span style="font-size:.875rem;color:var(--mute);font-weight:400">${s.c==='sopr'?`за ${hoursTxt(durOf(DT))} · 1 000 ₽ в час, от 3 часов`:s.c==='guests'?`· ${guestsWord(DT.g)} — около ${hoursTxt(durOf(DT))}`:`· примерно ${hoursTxt(durOf(DT))}`}</span></div>
     ${optsHtml(DT,'d')}
     <ul>${s.desc.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-    ${TRAIN.has(s.c)?'':`<div class="note">Бронь ${rub(ZP.pre)} входит в стоимость и закрепляет дату — её оплачивают после подтверждения Ольги. Запись открыта на год вперёд.</div>`}</div></div>
+    ${TRAIN.has(s.c)?'':`<div class="note">Бронь ${rub(ZP.pre)} входит в стоимость и закрепляет дату — её оплачивают после подтверждения Ольги. Запись открыта на год вперёд.</div>`}</div><div class="pad olgaend"><button class="big ghost" data-olga>💬 Написать Ольге</button></div></div>
     <div class="foot"><button class="big" id="pick">📅 Выбрать дату и время</button></div>`;
   goBtn($('pick'),p,'📅 Выбрать дату и время'); fsApply(false); thApply();
   requestAnimationFrame(focusPh);
@@ -1419,8 +1424,9 @@ document.addEventListener('click',e=>{
   const fs=t.closest('[data-fs]'); if(fs){ if(!fs.disabled) setFs(+fs.dataset.fs); return; }
   if(t.closest('[data-th]')) return setTh();
   if(t.closest('[data-home]')) return goHome();
-  if(t.closest('[data-wa]')) return askWrite().then(ok=>{ if(ok&&NWP) return txGo(NWP[0],NWP[1]);
-    if(!ok) toast('Без разрешения бот не сможет ответить. Можно открыть чат с ботом и нажать «Старт».',5000); });
+  if(t.closest('[data-wa]')) return askWrite().then(ok=>{ if(ok&&NWP){ const n=NWP; NWP=null; return txGo(n[0],n[1]); }
+    if(ok){ toast('Готово — ответы будут приходить в чат с ботом.',3500); document.querySelectorAll('#resbox [data-wa]').forEach(b=>{ const w=b.closest('.pw'); if(w) w.remove(); }); return; }
+    toast('Без разрешения бот не сможет ответить в чат. Написать Ольге можно и так — кнопкой ниже.',5000); });
   if(t.closest('[data-yform]')) return yayForm();
   if(t.closest('[data-ylater]')) return yayClose();
   const sv=t.closest('[data-svc]'); if(sv){ cur=CAT[+sv.dataset.svc]; DT=newSt(); DT.codes.add(cur.c); renderDetail(); return show('detail'); }
