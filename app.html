@@ -901,15 +901,28 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function rid(){ const a=new Uint8Array(15); crypto.getRandomValues(a); return Array.from(a,b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join(''); }
 function b64u(t){ return btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
 let RQ=0, RT='Ольга', PW=null;
+// бот не может писать тому, кто открыл приложение, не нажав «Старт» в чате (карточка-ссылка, поиск): заявка, «Мои записи»,
+// «Написать Ольге» падали с «Что-то пошло не так» (Ольга 02.12.2026). Telegram сам спрашивает разрешение — до первого такого
+// нажатия; если бот всё же ответит «писать нельзя» (nw) — экран с кнопкой «Разрешить сообщения» и повтор того же нажатия
+let WA=!(INTG&&TG&&TG.initData)||!!(TG.initDataUnsafe&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.allows_write_to_pm), NWP=null;
+const NOWA=/^(ad$|ps-|pq$|pw$)/;
+const canAsk=()=>!!(TG&&TG.requestWriteAccess)&&(!TG.isVersionAtLeast||TG.isVersionAtLeast('6.9'));
+function askWrite(){ return new Promise(res=>{ let done=0; const fin=v=>{ if(done) return; done=1; if(v) WA=true; res(!!v); };
+  try{ if(!canAsk()) return fin(false); TG.requestWriteAccess(ok=>fin(ok)); setTimeout(()=>fin(false),90000); }catch(e){ fin(false); } }); }
+function nwShow(p,title){ NWP=[p,title];
+  resShow(title,'<div class="empty">Чтобы бот Ольги мог ответить вам здесь и прислать подтверждение записи и ссылку на оплату, разрешите ему писать вам — Telegram спросит одной кнопкой.<br><br><button class="big" data-wa>Разрешить сообщения</button><div style="height:10px"></div><button class="big ghost" data-chat>Открыть чат с ботом</button></div><div class="rnav one"><button data-home>🏠 Домой</button></div>'); }
 function resShow(title,html){ RT=title||RT; $('resh').textContent=RT; $('resbox').innerHTML=html; if(stack[stack.length-1]!=='res') show('res'); $('res').scrollTop=0; }
 async function txGo(p,title,quiet){
+  if(INTG&&!WA&&!quiet&&!NOWA.test(p)&&canAsk()){ if(!(await askWrite())){ nwShow(p,title); return null; } }
   const my=++RQ, r=rid();
   if(!quiet) resShow(title,'<div class="wait"><i></i>Секунду…</div>');
   try{ const q=await apiGet('tx?p='+encodeURIComponent(p)+'&d='+encodeURIComponent(TXD)+'&r='+r); if(!q.ok&&q.status!==204) throw 0; }
   catch(e){ if(my===RQ&&!quiet) resShow(title,'<div class="empty">Не получается связаться с записью. Проверьте интернет и нажмите ещё раз — или напишите Ольге в чате с ботом.<br><br><button class="big ghost" data-chat>Открыть чат с ботом</button></div>'); return null; }
   const t0=Date.now();
   while(Date.now()-t0<45000){ await sleep(Date.now()-t0<8000?600:1500); if(my!==RQ) return null;
-    try{ const q=await apiGet('r/'+r+'.json?t='+Date.now(),6000); if(q.ok){ const j=await q.json(); if(my!==RQ) return null; if(!quiet) resRender(j); return j; } }catch(e){} }
+    try{ const q=await apiGet('r/'+r+'.json?t='+Date.now(),6000); if(q.ok){ const j=await q.json(); if(my!==RQ) return null;
+      if(j.nw){ WA=false; if(!quiet) nwShow(p,title); return j; }
+      if(!quiet) resRender(j); return j; } }catch(e){} }
   if(my===RQ&&!quiet) resShow(title,'<div class="empty">Ответ задерживается — он придёт в чат с ботом.<br><br><button class="big ghost" data-chat>Открыть чат с ботом</button></div>');
   return null;
 }
@@ -924,7 +937,7 @@ function safeHtml(t,isHtml){
 }
 function resRender(j){
   let h='';
-  if(j.err) h+=`<div class="pw">${esc(j.err)}</div>`;
+  if(j.err) h+=`<div class="pw">${esc(j.err)}</div><button class="big ghost" data-go="cont">💬 Написать Ольге</button><div style="height:10px"></div>`;
   if(j.cert) h+=`<div class="cert"><img src="${esc(apiAbs(j.cert.png))}" alt="Сертификат"><button class="big" data-open="${esc(apiAbs(j.cert.pdf))}">Скачать PDF</button></div><div style="height:10px"></div>`;
   if(j.text) h+=`<div class="rm">${esc(j.text)}</div>`;
   (j.msgs||[]).forEach(m=>{
@@ -1406,6 +1419,8 @@ document.addEventListener('click',e=>{
   const fs=t.closest('[data-fs]'); if(fs){ if(!fs.disabled) setFs(+fs.dataset.fs); return; }
   if(t.closest('[data-th]')) return setTh();
   if(t.closest('[data-home]')) return goHome();
+  if(t.closest('[data-wa]')) return askWrite().then(ok=>{ if(ok&&NWP) return txGo(NWP[0],NWP[1]);
+    if(!ok) toast('Без разрешения бот не сможет ответить. Можно открыть чат с ботом и нажать «Старт».',5000); });
   if(t.closest('[data-yform]')) return yayForm();
   if(t.closest('[data-ylater]')) return yayClose();
   const sv=t.closest('[data-svc]'); if(sv){ cur=CAT[+sv.dataset.svc]; DT=newSt(); DT.codes.add(cur.c); renderDetail(); return show('detail'); }
