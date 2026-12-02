@@ -267,6 +267,9 @@ iframe.cal{position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100
 .rk button{flex:1;min-height:2.75rem;border-radius:.8125rem;background:var(--chip);color:var(--blue);font-weight:500;font-size:.875rem;text-align:center;padding:.375rem .625rem;line-height:1.25}
 .rk button.main{background:var(--btn);color:#fff}
 .rk button.pay{background:var(--ok);color:#fff}
+/* отмена записи — ярко-красная, чтобы её сразу было видно (слово Сергея 02.12.2026) */
+.rk button.danger{background:#d63a3a;color:#fff;font-weight:600}
+html.dk .rk button.danger{background:#e2474d;color:#fff}
 .wait{display:flex;align-items:center;justify-content:center;gap:.625rem;color:var(--mute);padding:2.5rem .625rem}
 .wait i{width:1.125rem;height:1.125rem;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--blue);animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -333,7 +336,7 @@ body.adm #cal iframe.cal{top:46px;height:calc(100% - 46px)}   /* календа�
 .ac .chips span.w{background:#fbf1e1;color:var(--warn)} .ac .chips span.g{background:#e6f4ec;color:var(--ok)}
 .ab{display:flex;flex-wrap:wrap;gap:.375rem;margin-top:.375rem}
 .ab button{background:var(--chip);color:var(--blue);border-radius:.6875rem;padding:.4375rem .625rem;font-size:.8125rem;font-weight:500}
-.ab button.ok{background:var(--ok);color:#fff} .ab button.pr{background:var(--btn);color:#fff} .ab button.no{background:#fbeceb;color:#b3412f}
+.ab button.ok{background:var(--ok);color:#fff} .ab button.pr{background:var(--btn);color:#fff} .ab button.no{background:#d63a3a;color:#fff;font-weight:600}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:.4375rem}
 .tools button{background:var(--card);border-radius:.8125rem;padding:.625rem;font-size:.8438rem;font-weight:500;color:var(--ink);box-shadow:0 8px 20px -18px rgba(22,33,58,.6);text-align:left}
 /* размер текста: всё в rem от html{font-size} = 16px × шаг; кнопки A−/A+ в шапке экранов и на главной, выбор запоминается
@@ -431,7 +434,7 @@ html.dk .big.wait{background:#0e2a2b;color:#8ae6c3}
 html.dk .st.warn,html.dk .alert,html.dk .aalert,html.dk .ac .chips span.w{background:#2e2414;color:#f0c27a}
 html.dk .aalert button{color:#f0c27a}
 html.dk .st.ok,html.dk .aalert.ok,html.dk .ac .chips span.g{background:#143024;color:#7fd3a3}
-html.dk .ab button.no{background:#3a1f22;color:#f19a8c}
+html.dk .ab button.no{background:#e2474d;color:#fff}
 html.dk .steps .sp i{border-color:#5d7194}
 html.dk .steps .sp.done{color:#6fcf97}
 html.dk .foot{background:linear-gradient(rgba(15,23,41,0),var(--bg) 26%)}
@@ -949,7 +952,7 @@ function resRender(j){
     (m.kb||[]).forEach(row=>{ kb+='<div class="row">'+row.map(b=>{
       if(b.contact) return `<button class="main" data-contact>${esc(b.t)}</button>`;
       if(b.tt) return `<button data-tt="${esc(b.tt)}">${esc(b.t)}</button>`;
-      if(b.cb) return `<button class="${/^(✅|💳)/.test(b.t)?'main':''}" data-qb="${(m.id||0).toString(36)}|${esc(b.cb)}">${esc(b.t)}</button>`;
+      if(b.cb) return `<button class="${/^(✅|💳)/.test(b.t)?'main':/^❌ (Отмен|Да, |Отказать)/.test(b.t)?'danger':''}" data-qb="${(m.id||0).toString(36)}|${esc(b.cb)}">${esc(b.t)}</button>`;
       const inv=/robokassa\.ru/.test(b.url)&&(String(b.url).match(/[?&]InvId=(\d+)/)||[])[1];
       return inv?`<button class="pay" data-pay="${esc(b.url)}" data-inv="${inv}">${esc(b.t)}</button>`:`<button data-open="${esc(b.url)}">${esc(b.t)}</button>`; }).join('')+'</div>'; });
     h+=`<div class="rm">${safeHtml(m.text,m.html)}${kb?`<div class="rk">${kb}</div>`:''}</div>`; });
