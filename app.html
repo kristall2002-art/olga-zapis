@@ -1476,6 +1476,8 @@ try{ const mq=matchMedia('(prefers-color-scheme: dark)'), f=()=>{ if(!THC) thApp
 try{ if(CSOK()) TG.CloudStorage.getItem('fs',(e,v)=>{ if(!e&&v!=null&&v!==''&&FSL[+v]&&+v!==FSI){ FSI=+v; fsApply(false); try{ localStorage.setItem('olga_fs',String(FSI)); }catch(_){} requestAnimationFrame(focusPh); } }); }catch(e){}
 renderServices(); renderBook(); renderInfo(); renderMy(); renderAdm(); renderPort(); ev('open');
 if(TXON&&!A&&!OD.cv&&(OD.ad||(TG&&TG.initData))) loadAdm(true);   // ad — админ, кабинет не влез в ссылку
+// записи клиентки — свежие при каждом открытии: копий в чат больше нет, и ссылка зелёной кнопки может отставать (02.12.2026)
+if(TXON&&!A&&!INMX) txData('md').then(j=>{ if(j&&j.od&&Array.isArray(j.od.b)){ OD.b=j.od.b; if(j.od.pay!=null) OD.pay=j.od.pay; renderMy(); renderInfo(); } });
 if(INMX){ const sp=String((MX.initDataUnsafe&&MX.initDataUnsafe.start_param)||'');
   // файл бот заливает в фоне за 2–5 с — если ещё нет, пробуем снова
   const getD=n=>fetch('d/'+sp.slice(1)+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status))
