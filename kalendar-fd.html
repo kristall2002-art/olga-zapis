@@ -149,8 +149,8 @@ html.dk .t.sel small{color:#0d3b2d}
 /* «Свободные даты» (fd=1): мягкий первый шаг — день без услуги, свободна ли Ольга (идея Сергея 05.12.2026) */
 .fd .steps{display:none!important}
 .fdst{display:block;color:var(--ink);font-size:1.0625rem;font-weight:600;margin-bottom:.25rem}
-.fdst.ok{color:#2e8b57}
-html.dk .fdst.ok{color:#6fcf97}
+.fdst.fdok{color:#2e8b57}
+html.dk .fdst.fdok{color:#6fcf97}
 .fdwin{color:var(--text);font-size:.9375rem;line-height:1.5}
 .fdn{grid-column:1/-1;color:var(--text);font-size:.8125rem;line-height:1.45;background:var(--chip);border-radius:.875rem;padding:.625rem .75rem;margin:.25rem 0 .125rem}
 .fdn b{color:var(--ink);font-weight:600}
@@ -295,7 +295,7 @@ function freeWins(s){ // свободные промежутки дня в ра�
 function openFree(){
   $('tdate').textContent=fmtDay(selDay).replace(/^./,x=>x.toUpperCase());
   const w=freeWins(selDay), whole=w.length===1&&w[0][0]===B.work[0]*60&&w[0][1]===B.work[1]*60;
-  $('tsub').innerHTML=whole?`<span class="fdst ok">✓ Ольга свободна весь день</span><span class="fdwin">с ${hm1(w[0][0])} до ${hm1(w[0][1])}</span>`
+  $('tsub').innerHTML=whole?`<span class="fdst fdok">✓ Ольга свободна весь день</span><span class="fdwin">с ${hm1(w[0][0])} до ${hm1(w[0][1])}</span>`
     :`<span class="fdst">Свободное время</span><span class="fdwin">${w.map(([a,b])=>`с ${hm1(a)} до ${hm1(b)}`).join('<br>')}</span>`;
   $('tgrid').innerHTML='<div class="fdn"><b>Заявка ни к чему не обязывает.</b> Ольга проверит и подтвердит дату, бронь оплачивается только после её подтверждения.</div><button class="go2" id="fdprice">💄 Посмотреть цены</button>';
   $('fdprice').onclick=()=>{ if(EMB) window.parent.postMessage({k:'fdp'},'*'); };
@@ -324,7 +324,7 @@ if(EMB){ document.body.classList.add('emb'); $('cancel').textContent='‹ Наз
 $('cancel').onclick=()=>{ if(EMB) return window.parent.postMessage({k:'close'},'*'); if(INTG) TG.close(); else history.back(); };
 $('svc').innerHTML=`<b>${TITLE.replace(/[<>&]/g,'')}</b> · около ${hours(DUR)}`;
 if(FDM){ document.body.classList.add('fd'); document.querySelector('.top .ttl').textContent='Свободные даты'; document.title='Свободные даты Ольги Шевелевой';
-  $('svc').innerHTML='Свободна ли Ольга в вашу дату? <b>Нажмите на день</b>'; }
+  $('svc').innerHTML='Свободна ли Ольга в вашу дату?'; }
 msk();
 $('scroll').innerHTML='<div class="load">Загружаю расписание…</div>';
 const HS=decodeSched(H.get('s'),H.get('g'));
