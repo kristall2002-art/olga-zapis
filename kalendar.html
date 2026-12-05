@@ -146,6 +146,18 @@ html.dk .steps .sp.done{color:#6fcf97}
 /* выбранный день и время — зелёные, как выбор в приложении (слово Сергея 01.12.2026) */
 html.dk .d.sel,html.dk .t.sel{background:#62d6ab;color:#052a1f;box-shadow:0 8px 18px -8px rgba(0,0,0,.8)}
 html.dk .t.sel small{color:#0d3b2d}
+/* «Свободные даты» (fd=1): мягкий первый шаг — день без услуги, свободна ли Ольга (идея Сергея 05.12.2026) */
+.fd .steps{display:none!important}
+.fd #reset{display:none}   /* на 360 px заголовок «Свободные даты» не влезал в строку */
+.fd .top .ttl{white-space:nowrap}
+.fdst{display:block;color:var(--ink);font-size:1.0625rem;font-weight:600;margin-bottom:.25rem}
+.fdst.fdok{color:#2e8b57}
+html.dk .fdst.fdok{color:#6fcf97}
+.fdwin{color:var(--text);font-size:.9375rem;line-height:1.5}
+.fdn{grid-column:1/-1;color:var(--text);font-size:.8125rem;line-height:1.45;background:var(--chip);border-radius:.875rem;padding:.625rem .75rem;margin:.25rem 0 .125rem}
+.fdn b{color:var(--ink);font-weight:600}
+.go2{grid-column:1/-1;height:3rem;border-radius:1rem;background:var(--chip);color:var(--blue);font-weight:500;font-size:1rem}
+.fd .tgrid{grid-template-columns:1fr}
 </style>
 </head>
 <body>
@@ -159,7 +171,7 @@ html.dk .t.sel small{color:#0d3b2d}
   <div class="times" id="times">
     <div class="grab"></div>
     <div class="th"><h3 id="tdate"></h3><button id="tback">Другой день</button></div>
-    <div class="tsub"><b>Выберите время начала</b>К этому времени Ольга приедет или будет ждать вас. Серое уже занято.</div>
+    <div class="tsub" id="tsub"><b>Выберите время начала</b>К этому времени Ольга приедет или будет ждать вас. Серое уже занято.</div>
     <div class="tgrid" id="tgrid"></div>
   </div>
   <div class="bar"><button class="go" id="go" disabled>Выберите день</button></div>
@@ -186,6 +198,10 @@ if(TG){try{TG.ready();TG.expand();const c=document.documentElement.classList.con
 const Q=new URLSearchParams(location.search);
 const MASK=+Q.get('m')||0, DUR=+Q.get('dur')||120, LAST=Q.get('last'), TITLE=Q.get('t')||'Запись', ER=+Q.get('er')||0;
 const EMB=Q.get('emb')==='1'&&window.parent!==window;      // внутри приложения: выбор отдаём ему
+// fd=1 — «Свободные даты»: день без услуги, только «свободна / часть дня занята / занята» и свободные часы, без чужих записей;
+// «Записаться на <день>» отдаёт день приложению, дальше обычная запись (идея Сергея 05.12.2026). DUR — самая короткая услуга.
+// d=<ГГГГ-ММ-ДД> — календарь записи сразу на этом дне (день выбран в «Свободных датах»).
+const FDM=Q.get('fd')==='1', PRE=/^\d{4}-\d{2}-\d{2}$/.test(Q.get('d')||'')?Q.get('d'):'';
 const H=new URLSearchParams(location.hash.slice(1));
 function decodeSched(s,g){ // «смещение:a-b,a-b;…» — дни от даты g, минуты/5, всё в base36 (webapp.compact)
   const base=new Date((g||'').slice(0,10)+'T12:00:00'); const days={};
@@ -240,14 +256,15 @@ function build(){
   far.innerHTML=`Запись открыта на год вперёд — до ${ld.getDate()} ${MONG[ld.getMonth()]} ${ld.getFullYear()} года.<br>Нужна дата позже? Ольга запишет вас сама.<button id="farb">💬 Написать Ольге</button>`;
   sc.appendChild(far); $('farb').onclick=openOlga;
   const lg=document.createElement('div'); lg.className='legend';
-  lg.innerHTML='<span><i style="background:var(--free)"></i>есть время</span><span><i style="background:var(--sand);width:6px;height:6px;border-radius:3px"></i>часть занята</span><span><i style="background:var(--bsy)"></i>занято</span>';
+  lg.innerHTML=FDM?'<span><i style="background:var(--free)"></i>свободна</span><span><i style="background:var(--sand);width:6px;height:6px;border-radius:3px"></i>часть дня занята</span><span><i style="background:var(--bsy)"></i>занята</span>'
+    :'<span><i style="background:var(--free)"></i>есть время</span><span><i style="background:var(--sand);width:6px;height:6px;border-radius:3px"></i>часть занята</span><span><i style="background:var(--bsy)"></i>занято</span>';
   sc.appendChild(lg);
 }
 function fmtDay(s){const d=new Date(s+'T12:00:00'); return `${WD[d.getDay()]}, ${d.getDate()} ${MONG[d.getMonth()]}`;}
 function pickDay(s,c){
   document.querySelectorAll('.d.sel').forEach(e=>{e.classList.remove('sel'); e.textContent=+e.dataset.s.slice(8);});
   c.classList.add('sel'); c.innerHTML=(+s.slice(8))+'<small>выбрано</small>';
-  selDay=s; selT=null; openTimes(); upd();
+  selDay=s; selT=null; FDM?openFree():openTimes(); upd();
   // строка с выбранным днём — сразу под днями недели, над шторкой времени (иначе видна чужая неделя):
   // шторка не выше, чем оставляет место этой строке (окно Telegram на компьютере ниже телефона)
   const fitSheet=()=>{ try{ const wb=document.querySelector('.wk').getBoundingClientRect().bottom, rh=Math.max(c.getBoundingClientRect().height,48);
@@ -269,9 +286,27 @@ function openTimes(){
   }
   $('times').classList.add('on'); $('shade').classList.add('on');
 }
+const hm1=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+function freeWins(s){ // свободные промежутки дня в рабочих часах (сегодня — не раньше, чем через B.lead)
+  let a=B.work[0]*60; const end=B.work[1]*60, out=[];
+  if(s===NOWD) a=Math.max(a,Math.ceil((NOWM+B.lead)/B.step)*B.step);
+  for(const [x,y] of (B.days[s]||[]).slice().sort((p,q)=>p[0]-q[0])){ if(y<=a) continue; if(x>a&&Math.min(x,end)-a>=DUR) out.push([a,Math.min(x,end)]); a=Math.max(a,y); if(a>=end) break; }
+  if(end-a>=DUR) out.push([a,end]);
+  return out;
+}
+function openFree(){
+  $('tdate').textContent=fmtDay(selDay).replace(/^./,x=>x.toUpperCase());
+  const w=freeWins(selDay), whole=w.length===1&&w[0][0]===B.work[0]*60&&w[0][1]===B.work[1]*60;
+  $('tsub').innerHTML=whole?`<span class="fdst fdok">✓ Ольга свободна весь день</span><span class="fdwin">с ${hm1(w[0][0])} до ${hm1(w[0][1])}</span>`
+    :`<span class="fdst">Свободное время</span><span class="fdwin">${w.map(([a,b])=>`с ${hm1(a)} до ${hm1(b)}`).join('<br>')}</span>`;
+  $('tgrid').innerHTML='<div class="fdn"><b>Заявка ни к чему не обязывает.</b></div><button class="go2" id="fdprice">💄 Посмотреть цены</button>';   // про оплату — ни слова (Сергей 05.12.2026)
+  $('fdprice').onclick=()=>{ if(EMB) window.parent.postMessage({k:'fdp'},'*'); };
+  $('times').classList.add('on'); $('shade').classList.add('on');
+}
 function closeTimes(){$('times').classList.remove('on'); $('shade').classList.remove('on');}
 function upd(){
   const go=$('go');
+  if(FDM){ go.disabled=!selDay; go.textContent=selDay?`Записаться на ${fmtDay(selDay).split(', ')[1]}`:'👆 Нажмите на день — покажу, свободна ли Ольга'; return; }
   if(!selDay){go.disabled=true; go.textContent='👆 Выберите день в календаре';}
   else if(selT===null){go.disabled=true; go.textContent='👆 Выберите время';}
   else {go.disabled=false; go.textContent=`Подтвердить · ${fmtDay(selDay).split(', ')[1]}, ${hm(selT)}`;}
@@ -279,7 +314,8 @@ function upd(){
 function openOlga(){ const u='https://t.me/olgasshell_bot?start=write';
   if(EMB) return window.parent.postMessage({k:'olga'},'*'); if(INTG) TG.openTelegramLink(u); else location.href=u; }
 function toast(t){const e=$('toast'); e.textContent=t; e.classList.add('on'); setTimeout(()=>e.classList.remove('on'),3000);}
-$('go').onclick=()=>{ if(selT===null) return;
+$('go').onclick=()=>{ if(FDM){ if(!selDay) return; if(EMB) return window.parent.postMessage({k:'fd',d:selDay},'*'); return toast('Откройте календарь из бота Ольги — там можно сразу записаться.'); }
+  if(selT===null) return;
   const obj={k:'zp',m:MASK,d:selDay,s:selT};
   if(EMB) return window.parent.postMessage(obj,'*');
   if(INTG) TG.sendData(JSON.stringify(obj)); else toast('Откройте календарь из бота Ольги — там выбор сразу превратится в заявку.');};
@@ -289,6 +325,8 @@ $('reset').onclick=()=>{selDay=null; selT=null; closeTimes(); build(); upd();};
 if(EMB){ document.body.classList.add('emb'); $('cancel').textContent='‹ Назад'; $('khome').onclick=()=>window.parent.postMessage({k:'home'},'*'); }
 $('cancel').onclick=()=>{ if(EMB) return window.parent.postMessage({k:'close'},'*'); if(INTG) TG.close(); else history.back(); };
 $('svc').innerHTML=`<b>${TITLE.replace(/[<>&]/g,'')}</b> · около ${hours(DUR)}`;
+if(FDM){ document.body.classList.add('fd'); document.querySelector('.top .ttl').textContent='Свободные даты'; document.title='Свободные даты Ольги Шевелевой';
+  $('svc').innerHTML='Свободна ли Ольга в вашу дату?'; }
 msk();
 $('scroll').innerHTML='<div class="load">Загружаю расписание…</div>';
 const HS=decodeSched(H.get('s'),H.get('g'));
@@ -297,6 +335,10 @@ const ready=j=>{
   const age=(Date.now()-new Date(j.gen).getTime())/60000;
   if(age>20){const n=document.createElement('div'); n.className='stale'; n.textContent='Расписание обновлено '+Math.round(age)+' мин назад — бот ещё раз проверит время.'; $('svc').after(n);}
   build(); upd();
+  if(PRE&&!FDM){ const c=document.querySelector(`.d[data-s="${PRE}"]`);
+    if(c&&!c.disabled) pickDay(PRE,c);
+    else { if(c) try{ const sc=$('scroll'); sc.scrollTo({top:sc.scrollTop+c.getBoundingClientRect().top-sc.getBoundingClientRect().top-60}); }catch(e){}
+      toast(fmtDay(PRE).replace(/^./,x=>x.toUpperCase())+': на эту услугу времени уже нет — выберите другой день.'); } }
 };
 // расписание: из ссылки бота и с сервера — берём более свежее; сервер не ответил — хватит ссылки
 // занятость — с московского сервера или запасного (страница на GitHub Pages, 02.12.2026); первый ответивший

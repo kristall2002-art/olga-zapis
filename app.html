@@ -299,7 +299,11 @@ html.dk .rk button.danger{background:#e2474d;color:#fff}
 .vsw button i{font-style:normal;display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:var(--warn);color:#fff;font-size:10.5px;margin-left:4px;text-align:center}
 body.cv #admgo{display:none}
 body.adm .bar{padding-top:52px}      /* у админа над шапкой любого экрана — переключатель вида (в px: он не растёт с текстом) */
-body.adm #cal iframe.cal{top:46px;height:calc(100% - 46px)}   /* календарь — под переключателем (снимок Сергея 01.12.2026: закрывал «Назад») */
+body.adm #cal iframe.cal,body.adm #free iframe.cal{top:46px;height:calc(100% - 46px)}
+/* «Свободные даты» (FD): мягкий первый шаг на главной и выбранный день в записи (идея Сергея 05.12.2026) */
+.fdsub{text-align:center;color:var(--mute);font-size:.8125rem;margin:.375rem 0 .625rem}
+.fdday{display:flex;align-items:center;gap:.5rem;background:var(--chip);color:var(--ink);border-radius:.875rem;padding:.5rem .5rem .5rem .75rem;margin:0 0 .75rem;font-size:.875rem;line-height:1.35}
+.fdday span{flex:1}.fdday button{flex:none;width:2rem;height:2rem;border-radius:.625rem;color:var(--mute);font-size:1rem}   /* календарь — под переключателем (снимок Сергея 01.12.2026: закрывал «Назад») */
 /* кабинет как на макете: вкладки, плашка «Ждут вас», карточки с кнопками; «⋯ Ещё» — в шапке */
 #adm .bar h2{padding-right:0}
 .amb{color:var(--blue);font-size:.875rem;font-weight:500;flex:none;background:var(--chip);border-radius:.75rem;padding:.375rem .625rem}
@@ -479,11 +483,12 @@ html.dk .yay .form b{color:#8ae6c3}
     </div>
   </section>
   <section class="screen form" id="book"><div class="body"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Запись</h2></div>
-    <div class="pad" style="padding-top:2px"><div id="zsteps"></div><div class="zt">Выберите услугу — можно несколько</div><div class="zg" id="zg"></div><div id="zsum"></div></div><div class="pad olgaend"><button class="big ghost" data-olga>💬 Написать Ольге</button></div></div>
+    <div class="pad" style="padding-top:2px"><div id="zsteps"></div><div id="fdday"></div><div class="zt">Выберите услугу — можно несколько</div><div class="zg" id="zg"></div><div id="zsum"></div></div><div class="pad olgaend"><button class="big ghost" data-olga>💬 Написать Ольге</button></div></div>
     <div class="foot"><button class="big" id="zgo" disabled>Выберите услугу</button></div></section>
   <section class="screen" id="svc"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Услуги и цены</h2></div><div class="pad" id="svclist"></div><div class="pad olgaend"><button class="big ghost" data-olga>💬 Написать Ольге</button></div></section>
   <section class="screen form detail" id="detail"></section>
   <section class="screen" id="cal"><iframe class="cal" id="calf" title="Календарь"></iframe><button class="calback" data-back>‹ назад</button></section>
+  <section class="screen" id="free"><iframe class="cal" id="fdf" title="Свободные даты"></iframe></section>
   <section class="screen" id="port"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Портфолио</h2></div>
     <div class="pad grid3" id="pgrid"></div><div class="pad" style="padding-top:0" id="portrev"></div><div class="pad olgaend"><button class="big ghost" data-olga>💬 Написать Ольге</button></div></section>
   <section class="screen" id="my"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Мои записи</h2></div><div class="pad" id="mylist"></div><div class="pad olgaend"><button class="big ghost" data-olga>💬 Написать Ольге</button></div></section>
@@ -822,6 +827,11 @@ const TG=window.Telegram&&Telegram.WebApp;
 const MAXV=/*MAXV*/false;
 const MX=MAXV&&window.WebApp?window.WebApp:null;
 const INMX=!!(MX&&MX.initData);
+// «Свободные даты» (идея Сергея 05.12.2026): пробная сборка app-fd.html (webapp.build_app(fd=True)) — только у Сергея;
+// в MAX адрес приложения один на всех, поэтому там включает start_param кнопки на «f» (её получает только Сергей)
+const FD=true||!!(INMX&&/^f/.test(String((MX.initDataUnsafe&&MX.initDataUnsafe.start_param)||'')));
+const KAL='kalendar.html';
+let FDD='';   // день из «Свободных дат»: календарь записи откроется на нём
 // внутри Telegram: с зелёной кнопки клавиатуры Telegram не даёт initData (и на компьютере, и на телефоне) — узнаём по платформе
 // (tgWebAppPlatform в ссылке запуска), иначе в Telegram для Windows выбор не уходил в бот (30.11.2026)
 const INTG=!!(TG&&(TG.initData||(TG.platform&&TG.platform!=='unknown')));
@@ -1057,6 +1067,7 @@ function show(id,back){
   const BB=(TG&&TG.BackButton)||(INMX&&MX.BackButton);
   if(BB){ try{ stack.length>1?BB.show():BB.hide(); }catch(e){} }
   if(id==='way'){ const im=$('wayimg'); if(im&&!im.src) im.src='img/way.svg?v=1'; }
+  if(id==='free'&&!back) openFree();
   if(id==='adm'&&A&&TXON&&!A.past) loadAdm(true);      // прошедшие и «не закрыт остаток» — для плашки «Ждут вас»
   vswMark(); deepMark();
 }
@@ -1224,10 +1235,20 @@ function openCal(st){
   if(problem(st)) return;
   const c=codesOf(st), er=c.some(x=>(ZP.early||[]).includes(x))?ZP.erub:0;
   const q=new URLSearchParams({m:packSel(st),dur:durOf(st),last:lastDay(),t:labels(st),er:er,emb:1,k:FSL[FSI],th:thDark()?'d':'l'});
-  $('calf').src='kalendar.html?'+q.toString()+(OD.s?'#s='+encodeURIComponent(OD.s)+'&g='+encodeURIComponent(OD.g||''):'');
+  if(FD&&FDD) q.set('d',FDD);
+  $('calf').src=KAL+'?'+q.toString()+(OD.s?'#s='+encodeURIComponent(OD.s)+'&g='+encodeURIComponent(OD.g||''):'');
   ev('cal'); show('cal');
 }
 
+// «Свободные даты»: тот же календарь без услуги (fd=1) — свободна ли Ольга; длительность — самая короткая услуга
+function openFree(){
+  const ds=(ZP.svc||[]).map(s=>+s.d).filter(d=>d>0), mn=ds.length?Math.min(...ds):120;
+  const q=new URLSearchParams({fd:1,dur:mn,last:lastDay(),emb:1,k:FSL[FSI],th:thDark()?'d':'l'});
+  $('fdf').src=KAL+'?'+q.toString()+(OD.s?'#s='+encodeURIComponent(OD.s)+'&g='+encodeURIComponent(OD.g||''):'');
+  ev('fd');
+}
+function renderFdDay(){ const b=$('fdday'); if(!b) return;
+  b.innerHTML=FD&&FDD?`<div class="fdday"><span>📅 <b>${esc(fmtDay(FDD))}</b> — выберите услугу, календарь откроется на этом дне</span><button data-fdx aria-label="Убрать дату">✕</button></div>`:''; }
 // ---------- услуги и цены: каталог, карточка услуги одним экраном
 let DT=newSt(), cur=null;
 function renderServices(){
@@ -1425,7 +1446,9 @@ function renderMy(){
   $('nextbox').innerHTML=`<div class="next" data-go="my"><small>ваша запись</small><b>${fmtDay(n.d).split(', ')[1]}, ${hm(n.s)} · ${esc(n.t.toLowerCase())}</b><span class="chip">${t}</span></div>`;
 }
 
-window.addEventListener('message',e=>{ if(e.origin!==location.origin) return; const d=e.data; if(d&&d.k==='zp') send(d); if(d&&d.k==='close') show(stack[stack.length-2]||'home',true); if(d&&d.k==='olga') openOlga(); if(d&&d.k==='home') goHome(); });
+window.addEventListener('message',e=>{ if(e.origin!==location.origin) return; const d=e.data; if(d&&d.k==='zp') send(d);
+  if(FD&&d&&d.k==='fd'&&/^\d{4}-\d{2}-\d{2}$/.test(d.d||'')){ FDD=d.d; ev('fdbook'); renderFdDay(); show('book'); }
+  if(FD&&d&&d.k==='fdp') show('svc'); if(d&&d.k==='close') show(stack[stack.length-2]||'home',true); if(d&&d.k==='olga') openOlga(); if(d&&d.k==='home') goHome(); });
 function stepSt(st,el,pre){ const ds=el.dataset;
   if(ds[pre+'w']){ st.w=+ds[pre+'w']; return true; }
   if(ds[pre+'g']){ st.g=Math.min(ZP.gmax,Math.max(ZP.gmin,st.g+(+ds[pre+'g']))); return true; }
@@ -1447,6 +1470,7 @@ document.addEventListener('click',e=>{
   if(t.closest('[data-wa]')) return askWrite().then(ok=>{ if(ok&&NWP){ const n=NWP; NWP=null; return txGo(n[0],n[1]); }
     if(ok){ toast('Готово — ответы будут приходить в чат с ботом.',3500); document.querySelectorAll('#resbox [data-wa]').forEach(b=>{ const w=b.closest('.pw'); if(w) w.remove(); }); return; }
     toast('Без разрешения бот не сможет ответить в чат. Написать Ольге можно и так — кнопкой ниже.',5000); });
+  if(t.closest('[data-fdx]')){ FDD=''; return renderFdDay(); }
   if(t.closest('[data-yform]')) return yayForm();
   if(t.closest('[data-ylater]')) return yayClose();
   const sv=t.closest('[data-svc]'); if(sv){ cur=CAT[+sv.dataset.svc]; DT=newSt(); DT.codes.add(cur.c); renderDetail(); return show('detail'); }
@@ -1492,6 +1516,9 @@ try{ if(CSOK()) TG.CloudStorage.getItem('th',(e,v)=>{ if(!e&&(v==='d'||v==='l')&
 try{ if(TG&&TG.onEvent) TG.onEvent('themeChanged',()=>{ if(!THC) thApply(); }); }catch(e){}
 try{ const mq=matchMedia('(prefers-color-scheme: dark)'), f=()=>{ if(!THC) thApply(); }; mq.addEventListener?mq.addEventListener('change',f):mq.addListener(f); }catch(e){}
 try{ if(CSOK()) TG.CloudStorage.getItem('fs',(e,v)=>{ if(!e&&v!=null&&v!==''&&FSL[+v]&&+v!==FSI){ FSI=+v; fsApply(false); try{ localStorage.setItem('olga_fs',String(FSI)); }catch(_){} requestAnimationFrame(focusPh); } }); }catch(e){}
+// главная: первой — синяя «Проверить свободные даты», под ней зелёная «Записаться»; про оплату ни слова (Сергей 05.12.2026)
+if(FD){ const hb=document.querySelector('#home .pad > .big[data-go="book"]');
+  if(hb){ hb.classList.add('green'); hb.insertAdjacentHTML('beforebegin','<button class="big" data-go="free">📅 Проверить свободные даты</button><div class="fdsub">Просто посмотреть — ни к чему не обязывает</div>'); } }
 renderServices(); renderBook(); renderInfo(); renderMy(); renderAdm(); renderPort(); ev('open');
 if(TXON&&!A&&!OD.cv&&(OD.ad||(TG&&TG.initData))) loadAdm(true);   // ad — админ, кабинет не влез в ссылку
 // записи клиентки — свежие при каждом открытии: копий в чат больше нет, и ссылка зелёной кнопки может отставать (02.12.2026)
@@ -1501,9 +1528,10 @@ if(INMX){ const sp=String((MX.initDataUnsafe&&MX.initDataUnsafe.start_param)||''
   const getD=n=>fetch('d/'+sp.slice(1)+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status))
     .then(d=>{ if(d&&typeof d==='object'){ delete d.adm; Object.assign(OD,d); renderInfo(); renderMy(); } })
     .catch(()=>{ if(n<8) setTimeout(()=>getD(n+1),1500); });
-  if(/^d[A-Za-z0-9_-]{16,40}$/.test(sp)) getD(0); }
+  if(/^[df][A-Za-z0-9_-]{16,40}$/.test(sp)) getD(0); }
 // открытие сразу на экране (?go=) — без сдвига: приложение открывается чистым экраном, главная под ним скрыта
-const go=QS.get('go'); if(go&&['my','svc','book','faq','rev','cont','pay','maxs','port'].concat(A?['adm']:[]).includes(go)){   // кабинет — только с данными админа в ссылке
+// MAX: кнопка на «f» — это и есть «Проверить свободные даты»
+const go=QS.get('go')||(FD&&INMX&&/^f/.test(String((MX.initDataUnsafe&&MX.initDataUnsafe.start_param)||''))?'free':''); if(go&&['my','svc','book','faq','rev','cont','pay','maxs','port'].concat(A?['adm']:[]).concat(FD?['free']:[]).includes(go)){   // кабинет — только с данными админа в ссылке
   const sh=$('shell'); sh.classList.add('noanim'); show(go); void sh.offsetWidth;
   requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.remove('noanim'))); }
 </script>
