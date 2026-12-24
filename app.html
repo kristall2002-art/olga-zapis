@@ -1654,11 +1654,13 @@ if(FD){ const hb=document.querySelector('#home .pad > .big[data-go="book"]');
 renderServices(); renderBook(); renderInfo(); renderMy(); renderAdm(); renderPort(); ev('open');
 if(TXON&&!OD.cv&&((A&&!A.th)||(!A&&(OD.ad||(TG&&TG.initData))))) loadAdm(true);   // ad — админ, кабинет не влез в ссылку
 // записи клиентки — свежие при каждом открытии: копий в чат больше нет, и ссылка зелёной кнопки может отставать (02.12.2026)
-if(TXON&&!A&&!INMX) txData('md').then(j=>{ if(j&&j.od&&Array.isArray(j.od.b)){ OD.b=j.od.b; if(j.od.pay!=null) OD.pay=j.od.pay; OD.un=chOpen()?0:j.od.un; renderMy(); renderInfo(); chBadge(); } });
+// MAX — так же (24.12.2026): файл кнопки живёт сутки и показывал бы удалённую запись
+let MDOK=0;
+if((TXON&&!A)||INMX) chReq('md',30000).then(j=>{ if(j&&j.od&&Array.isArray(j.od.b)){ MDOK=1; OD.b=j.od.b; if(j.od.pay!=null) OD.pay=j.od.pay; OD.un=chOpen()?0:j.od.un; renderMy(); renderInfo(); chBadge(); } });
 if(INMX){ const sp=String((MX.initDataUnsafe&&MX.initDataUnsafe.start_param)||'');
   // файл бот заливает в фоне за 2–5 с — если ещё нет, пробуем снова
   const getD=n=>fetch('d/'+sp.slice(1)+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status))
-    .then(d=>{ if(d&&typeof d==='object'){ delete d.adm; Object.assign(OD,d); if(chOpen()) OD.un=0; renderInfo(); renderMy(); chBadge(); } })
+    .then(d=>{ if(d&&typeof d==='object'){ delete d.adm; if(MDOK) return; Object.assign(OD,d); if(chOpen()) OD.un=0; renderInfo(); renderMy(); chBadge(); } })
     .catch(()=>{ if(n<8) setTimeout(()=>getD(n+1),1500); });
   if(/^[dfc][A-Za-z0-9_-]{16,40}$/.test(sp)) getD(0); }
 // открытие сразу на экране (?go=) — без сдвига: приложение открывается чистым экраном, главная под ним скрыта
