@@ -308,6 +308,36 @@ body.adm #cal iframe.cal,body.adm #free iframe.cal{top:46px;height:calc(100% - 4
 #adm .bar h2{padding-right:0}
 .amb{color:var(--blue);font-size:.875rem;font-weight:500;flex:none;background:var(--chip);border-radius:.75rem;padding:.375rem .625rem}
 .amb.on{background:var(--btn);color:#fff}
+/* переписка с Ольгой (24.12.2026): пузыри, поле ввода внизу; у клиентки свои — справа, в кабинете справа — Ольгины */
+#chat{padding-bottom:0;display:flex;flex-direction:column}
+#chat .bar{flex:none}
+#chat .bar h2 small{display:block;font:400 .75rem/1.25 'Jost',system-ui,sans-serif;color:var(--mute)}
+.chl{flex:1 1 auto;padding:.25rem .875rem .75rem;display:flex;flex-direction:column;gap:.375rem}
+.chl .sp{flex:1 1 auto}
+.cd{align-self:center;color:var(--mute);font-size:.75rem;margin:.625rem 0 .125rem}
+.cs{align-self:center;text-align:center;color:var(--mute);font-size:.8125rem;max-width:90%}
+.cb{max-width:84%;align-self:flex-start;background:var(--card);color:var(--ink);border-radius:1rem 1rem 1rem .3125rem;padding:.5625rem .75rem .375rem;
+  box-shadow:0 8px 20px -16px rgba(22,33,58,.6),inset 0 0 0 1px var(--line);font-size:.9688rem;line-height:1.38;overflow-wrap:anywhere}
+.cb.me{align-self:flex-end;background:var(--btn);color:#fff;border-radius:1rem 1rem .3125rem 1rem;box-shadow:none}
+.cb.wt{opacity:.6}
+.cb i{display:block;font-style:normal;font-size:.6875rem;color:var(--mute);text-align:right;margin-top:.125rem}
+.cb.me i{color:rgba(255,255,255,.75)}
+.cb img{display:block;max-width:100%;max-height:17rem;border-radius:.6875rem;margin:.125rem 0 .25rem;min-width:7rem;min-height:4rem;background:var(--bg2)}
+.cb img.stk{background:none;max-height:8rem}
+.cb audio,.cb video{display:block;width:15rem;max-width:100%;margin:.125rem 0 .25rem;border-radius:.6875rem}
+.cb .fl{display:flex;align-items:center;gap:.5rem;background:var(--chip);color:var(--blue);border-radius:.6875rem;padding:.5625rem .75rem;margin:.125rem 0 .25rem;font-weight:500;text-align:left}
+.cb a{color:inherit;text-decoration:underline}
+.chf{position:sticky;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:.5rem .75rem calc(.625rem + env(safe-area-inset-bottom))}
+.chf .r{display:flex;gap:.5rem;align-items:flex-end}
+.chf textarea{flex:1;min-width:0;max-height:9rem;height:2.875rem;border:1.5px solid var(--line);border-radius:1.4375rem;padding:.625rem .9375rem;font:inherit;font-size:max(1rem,16px);line-height:1.35;color:var(--ink);background:var(--card);resize:none}
+.chf button{flex:none;width:2.875rem;height:2.875rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1875rem}
+.chf .att{background:var(--chip)} .chf .snd{background:var(--btn);color:#fff} .chf .snd:disabled{opacity:.45}
+.chf .pw{margin:0 0 .5rem}
+.acl.chb{width:100%;text-align:left} .acl.chb .tx span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acl.chb .un{flex:none;min-width:1.375rem;height:1.375rem;line-height:1.375rem;border-radius:.6875rem;background:var(--warn);color:#fff;font-size:.8125rem;font-weight:500;text-align:center;padding:0 .375rem}
+.acl.chb .when{flex:none;color:var(--mute);font-size:.75rem;align-self:flex-start}
+.t2 small.nw1{display:inline-block;margin-left:.375rem;background:var(--warn);color:#fff;border-radius:.6875rem;padding:0 .4375rem;font-size:.8125rem;line-height:1.375rem;font-weight:500}
+html.dk .cb:not(.me){box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 .aseg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg2);border-radius:.875rem;padding:.1875rem;margin:0 0 .75rem}
 .aseg button{text-align:center;padding:.5625rem 0;border-radius:.6875rem;font-size:.8438rem;color:var(--text);white-space:nowrap}
 .aseg button.on{background:var(--card);color:var(--ink);font-weight:500;box-shadow:0 4px 10px -6px rgba(22,33,58,.4)}
@@ -477,7 +507,7 @@ html.dk .yay .form b{color:#8ae6c3}
       </div>
       <div class="tiles2">
         <button class="t2" data-go="faq"><i>❓</i>Частые вопросы</button>
-        <button class="t2" data-go="cont"><i>💬</i>Написать Ольге</button>
+        <button class="t2" data-go="cont"><i>💬</i><span>Написать Ольге<span id="chn"></span></span></button>
       </div>
       <div class="lnk"><button data-url="site">🌐 Сайт</button><button data-go="maxs">📲 Я в MAX</button><button data-url="insta">📸 Нельзяграм</button></div>
     </div>
@@ -495,6 +525,8 @@ html.dk .yay .form b{color:#8ae6c3}
   <section class="screen" id="faq"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Частые вопросы</h2></div><div class="pad" id="faqlist"></div><div class="pad olgaend"><button class="big ghost" data-olga>💬 Написать Ольге</button></div></section>
   <section class="screen" id="rev"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Отзывы</h2></div><div class="pad" id="revlist"></div><div class="pad olgaend"><button class="big ghost" data-olga>💬 Написать Ольге</button></div></section>
   <section class="screen" id="cont"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Написать Ольге</h2></div><div class="pad" id="contbox"></div></section>
+  <section class="screen" id="chat"><div class="bar"><button class="back" data-back>‹ Назад</button><h2 id="chath">Ольга</h2></div><div class="chl" id="chl"></div>
+    <div class="chf"><div id="chw"></div><div class="r"><button class="att" data-catt aria-label="Фото, голосовое или файл">📎</button><textarea id="chin" rows="1" maxlength="1500" placeholder="Сообщение"></textarea><button class="snd" id="chs" data-csend aria-label="Отправить">➤</button></div></div></section>
   <section class="screen" id="way"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Как добраться</h2></div><div class="pad" id="waybox"></div><div class="pad olgaend"><button class="big ghost" data-olga>💬 Написать Ольге</button></div></section>
   <section class="screen" id="maxs"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Я в MAX</h2></div><div class="pad" id="maxbox"></div><div class="pad olgaend"><button class="big ghost" data-olga>💬 Написать Ольге</button></div></section>
   <section class="screen" id="pay"><div class="bar"><button class="back" data-back>‹ Назад</button><h2>Оплата</h2></div><div class="pad" id="paybox"></div><div class="pad olgaend"><button class="big ghost" data-olga>💬 Написать Ольге</button></div></section>
@@ -830,7 +862,7 @@ const INMX=!!(MX&&MX.initData);
 // «Свободные даты» (идея Сергея 05.12.2026): пробная сборка app-fd.html (webapp.build_app(fd=True)) — только у Сергея;
 // в MAX адрес приложения один на всех, поэтому там включает start_param кнопки на «f» (её получает только Сергей)
 const FD=true||!!(INMX&&/^f/.test(String((MX.initDataUnsafe&&MX.initDataUnsafe.start_param)||'')));
-const KAL='kalendar-t.html';
+const KAL='kalendar.html';
 let FDD='';   // день из «Свободных дат»: календарь записи откроется на нём
 // внутри Telegram: с зелёной кнопки клавиатуры Telegram не даёт initData (и на компьютере, и на телефоне) — узнаём по платформе
 // (tgWebAppPlatform в ссылке запуска), иначе в Telegram для Windows выбор не уходил в бот (30.11.2026)
@@ -915,6 +947,7 @@ function send(obj){
     setTimeout(()=>{ TG.openTelegramLink('https://t.me/olgasshell_bot?start='+linkOf(obj)); setTimeout(()=>{try{TG.close();}catch(e){}},400); },1600); return; }
   toast('Откройте приложение из бота Ольги — там это сразу сработает.'); }
 function openUrl(u){ if(!u) return;
+  if(/olgasshell_bot\?start=write/.test(u)&&CHSIG()) return openChat('');
   if(INMX){ try{ if(/^https:\/\/max\.ru\//.test(u)) MX.openMaxLink(u); else MX.openLink(u); return; }catch(e){} }
   if(INTG){ try{ if(/^https:\/\/t\.me\//.test(u)) TG.openTelegramLink(u); else TG.openLink(u); return; }catch(e){} } window.open(u,'_blank'); }
 // «Написать Ольге» — переписка через бота, личный аккаунт Ольги клиентка не видит (слово Сергея 01.12.2026)
@@ -963,7 +996,7 @@ function safeHtml(t,isHtml){
 }
 function resRender(j){
   let h='';
-  if(j.nws){ WA=false; NWP=null; h+='<div class="pw">Ответ Ольги и подтверждения придут в чат с ботом — нажмите «Разрешить сообщения», и Telegram спросит одной кнопкой.<div style="height:8px"></div><button class="big" data-wa>Разрешить сообщения</button></div>'; }
+  if(j.nws){ WA=false; NWP=null; h+='<div class="pw">Подтверждение Ольги и уведомления придут в чат с ботом — нажмите «Разрешить сообщения», и Telegram спросит одной кнопкой.<div style="height:8px"></div><button class="big" data-wa>Разрешить сообщения</button></div>'; }
   if(j.err) h+=`<div class="pw">${esc(j.err)}</div><button class="big ghost" data-go="cont">💬 Написать Ольге</button><div style="height:10px"></div>`;
   if(j.cert) h+=`<div class="cert"><img src="${esc(apiAbs(j.cert.png))}" alt="Сертификат"><button class="big" data-open="${esc(apiAbs(j.cert.pdf))}">Скачать PDF</button></div><div style="height:10px"></div>`;
   if(j.text) h+=`<div class="rm">${esc(j.text)}</div>`;
@@ -1055,7 +1088,7 @@ async function pollContact(){
   while(Date.now()-t0<25000){ const j=await txData('pq'); if(j&&j.msgs&&j.msgs.length){ resRender(j); return; } await sleep(1200); }
   resShow(RT,'<div class="empty">Номер отправлен. Ответ бота — в чате с ботом.<br><br><button class="big ghost" data-chat>Открыть чат с ботом</button></div>'); }
 function TT_PAY(){ return 'подтверждение и сертификат (если вы его покупали) появятся на этом экране, копия — в чате.'; }
-function openOlga(){ if(MAXV||INTG) return send({k:'olga'}); openUrl('https://t.me/olgasshell_bot?start=write'); }
+function openOlga(){ openChat(''); }
 let stack=['home'];
 // слои: сверху тот, что движется поверх (новый — вперёд, уходящий — назад), под ним второй, остальные скрыты (app.css)
 function layer(top,under){ document.querySelectorAll('.screen').forEach(x=>{ if(x!==top&&x!==under) x.style.zIndex=''; });
@@ -1339,6 +1372,88 @@ async function txData(p){ const r=rid();
   while(Date.now()-t0<30000){ await sleep(Date.now()-t0<8000?600:1500);
     try{ const q=await apiGet('r/'+r+'.json?t='+Date.now(),6000); if(q.ok) return await q.json(); }catch(e){} }
   return null; }
+// ---------- переписка с Ольгой в приложении (слово Сергея 24.12.2026): чат бота — только уведомления (chat.py)
+const chPeer=c=>{ const m=/^(?:rp:(-?)|mx:r:())(\d+)$/.exec(c||''); return m?((m[1]||/^mx/.test(c))?'m':'')+(+m[3]).toString(36):''; };
+const CHSIG=()=>MAXV?(INMX?MX.initData:''):TXD;
+async function chReq(p,ms){ const r=rid(), d=CHSIG(); if(!d) return null;
+  try{ const q=await apiGet((MAXV?'mx':'tx')+'?p='+encodeURIComponent(p)+'&d='+encodeURIComponent(d)+'&r='+r); if(!q.ok&&q.status!==204) return null; }catch(e){ return null; }
+  const t0=Date.now();
+  while(Date.now()-t0<(ms||20000)){ await sleep(Date.now()-t0<6000?450:1200);
+    try{ const q=await apiGet('r/'+r+'.json?t='+Date.now(),6000); if(q.ok) return await q.json(); }catch(e){} }
+  return null; }
+const CH={peer:'',s:'',m:[],p:[],on:0,busy:0,nm:'',sub:'',err:0,warn:'',med:{}};
+const chKey=()=>rid().slice(0,16);
+const chOpen=()=>stack[stack.length-1]==='chat';
+function openChat(peer,nm){ peer=peer||'';
+  if(!CHSIG()){ openUrl('https://t.me/olgasshell_bot?start=write'); return; }
+  if(CH.peer!==peer||!CH.on){ Object.assign(CH,{peer,s:'',m:[],p:[],nm:nm||'',sub:'',err:0,warn:'',on:1}); $('chin').value=''; }
+  chHead(); chRender(true); if(!chOpen()) show('chat'); chPull(true); }
+function chHead(){ $('chath').innerHTML=CH.peer?`${esc(CH.nm||'Клиентка')}${CH.sub?`<small>${esc(CH.sub)}</small>`:''}`:'Ольга<small>ответит здесь, как освободится</small>'; barFit(); }
+const chDay=a=>{ const d=a.slice(0,10), t=new Date(), y=new Date(t.getFullYear(),t.getMonth(),t.getDate()-1); return d===isoD(t)?'сегодня':d===isoD(y)?'вчера':fmtDay(d); };
+const chTxt=t=>esc(t).replace(/https:\/\/[^\s<]+/g,u=>`<a data-open="${u}">${u.length>40?u.slice(0,38)+'…':u}</a>`).replace(/\n/g,'<br>');
+const KW={photo:'Фото',voice:'Голосовое',audio:'Аудио',video:'Видео',video_note:'Видеокружок',sticker:'Стикер',file:'Файл',other:'Вложение'};
+const chUrl=u=>/^https:/.test(u)?u:apiAbs(u);
+function chMedia(m){ if(!m.k) return '';
+  const u=m.u||CH.med[m.i], lab=esc(m.n||KW[m.k]||'Вложение');
+  if(!m.m) return `<div class="fl">📎 ${lab}</div>`;
+  if(m.k==='photo'||m.k==='sticker') return u?`<img class="${m.k==='sticker'?'stk':''}" src="${esc(chUrl(u))}" alt="${KW[m.k]}" data-cimg="${esc(chUrl(u))}" data-mi="${m.i}">`:`<img alt="${KW[m.k]}" data-cget="${m.i}">`;
+  if(u&&/^https:/.test(u)) return `<button class="fl" data-open="${esc(u)}">📎 ${lab}</button>`;
+  if(u&&(m.k==='voice'||m.k==='audio')) return `<audio controls preload="metadata" src="${esc(chUrl(u))}"></audio>`;
+  if(u&&(m.k==='video'||m.k==='video_note')) return `<video controls playsinline preload="metadata" src="${esc(chUrl(u))}"></video>`;
+  if(u) return `<button class="fl" data-open="${esc(chUrl(u))}">📄 ${lab}</button>`;
+  return `<button class="fl" data-cload="${m.i}">${m.k==='voice'||m.k==='audio'?'▶️':m.k==='file'?'📄':'🎬'} ${m.k==='file'?lab:KW[m.k]}</button>`; }
+function chRender(down){ const L=$('chl'), sc=$('chat'), at=sc.scrollHeight-sc.scrollTop-sc.clientHeight<120, mine=CH.peer?'o':'c';
+  let h='', d='';
+  if(!CH.s&&!CH.m.length) h=CH.err?'<div class="empty">Не получается загрузить переписку. Проверьте интернет.<br><br><button class="big ghost" data-cre>Ещё раз</button></div>':'<div class="wait"><i></i>Секунду…</div>';
+  else if(!CH.m.length&&!CH.p.length) h='<div class="empty">'+(CH.peer?'Сообщений пока нет. Напишите первой — клиентке придёт уведомление от бота.':'Напишите Ольге здесь: вопрос, пожелания к образу, всё о записи. Когда она ответит, бот пришлёт уведомление.')+'</div>';
+  else { h='<div class="sp"></div>';
+    CH.m.concat(CH.p).forEach(m=>{ const n=chDay(m.a); if(n!==d){ d=n; h+=`<div class="cd">${n}</div>`; }
+      if(m.w==='s'){ h+=`<div class="cs">${esc(m.t||'')} · ${m.a.slice(11,16)}</div>`; return; }
+      h+=`<div class="cb${m.w===mine?' me':''}${m.wt?' wt':''}">${chMedia(m)}${m.t?chTxt(m.t):''}<i>${m.bad?'не ушло — <a data-crty="'+esc(m.key)+'">отправить ещё раз</a>':m.wt?'отправляю…':m.a.slice(11,16)}</i></div>`; }); }
+  if(L._h!==h){ L._h=h; const y=sc.scrollTop; L.innerHTML=h; if(down||at) sc.scrollTop=sc.scrollHeight; else sc.scrollTop=y; }
+  const w=CH.warn?`<div class="pw">${esc(CH.warn)}${CH.nws?'<div style="height:8px"></div><button class="big" data-wa>Разрешить сообщения</button>':''}</div>`:'';
+  if($('chw')._h!==w){ $('chw')._h=w; $('chw').innerHTML=w; }
+  L.querySelectorAll('img[data-cget]').forEach(im=>{ const i=+im.dataset.cget; if(CH.med['q'+i]) return; CH.med['q'+i]=1; chFile(i); });
+  L.querySelectorAll('img').forEach(im=>{ if(im._l) return; im._l=1; im.addEventListener('load',()=>{ if(sc.scrollHeight-sc.scrollTop-sc.clientHeight<420) sc.scrollTop=sc.scrollHeight; });
+    im.addEventListener('error',()=>{ const i=+im.dataset.mi; if(!i||CH.med['e'+i]) return; CH.med['e'+i]=1; chAlt(i,im); }); }); }
+// файл лежит на двух серверах; не открылся с одного — берём с другого
+function chAlt(i,im){ const u=(CH.m.find(m=>m.i===i)||{}).u||CH.med[i]; if(!u||/^https:/.test(u)||API.length<2) return; im.src=new URL(u,API[(APB+1)%API.length]).href; }
+async function chFile(i){ const j=await chReq('cm-'+(+i).toString(36),40000); if(j&&j.u){ CH.med[i]=j.u; chRender(); return true; } toast((j&&j.err)||'Не открылось — попробуйте ещё раз.',3500); return false; }
+async function chPull(first){ if(CH.busy) return; CH.busy=1; const peer=CH.peer;
+  const j=await chReq(peer?`ac-${peer}-${CH.s}`:'cl-'+CH.s); CH.busy=0;
+  if(peer!==CH.peer) return chPull(true);
+  if(!j){ if(first){ CH.err=1; chRender(); } return; }
+  chTake(j,first); }
+function chTake(j,down){
+  if(j.off){ CH.on=0; if(chOpen()) show(stack[stack.length-2]||'home',true); return send({k:'olga'}); }
+  CH.err=0;
+  if(j.err) return toast(j.err,4000);
+  if(j.same) return;
+  const n=CH.m.length; CH.m=j.m||[]; CH.s=j.s||'';
+  if(j.nm!=null){ CH.nm=j.nm; CH.sub=[j.nk,j.bk?'запись '+j.bk:''].filter(Boolean).join(' · '); chHead(); if(j.mn) CH.warn='Этой клиентке бот пишет по-старому: ответ придёт ей в чат с ботом.'; }
+  if(j.warn) CH.warn=j.warn;
+  if(j.nws){ CH.nws=1; WA=false; CH.warn='Чтобы узнать об ответе Ольги, разрешите боту присылать уведомления.'; }
+  if(j.late) CH.warn='Сообщение сохранено, Ольга увидит его в приложении.';
+  chRender(down||CH.m.length>n);
+  if(CH.peer){ const t=A&&(A.th||[]).find(x=>x.u===CH.peer); if(t&&t.un){ t.un=0; renderAdm(); } } else if(OD.un){ OD.un=0; chBadge(); } }
+async function chPost(m){ const sig=CH.peer; m.bad=0; m.wt=1; chRender(true);
+  const j=await chReq((sig?`at-${sig}-`:'ct-')+m.key+'-'+b64u(m.t),25000);
+  if(sig!==CH.peer) return;
+  if(j&&!j.err){ CH.p=CH.p.filter(x=>x!==m); chTake(j,true); }
+  else { m.wt=0; m.bad=1; chRender(true); if(j&&j.err) toast(j.err,4000); } }
+function chSend(){ const el=$('chin'), v=el.value.trim(); if(!v) return; const t=new Date();
+  const m={w:CH.peer?'o':'c',t:v.slice(0,1500),a:isoD(t)+'T'+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'),key:chKey()};
+  el.value=''; chGrow(); CH.p.push(m); ev(CH.peer?'chato':'chatc'); chPost(m); }
+function chGrow(){ const el=$('chin'); el.style.height=''; if(el.scrollHeight>el.clientHeight+2) el.style.height=Math.min(el.scrollHeight+3,150)+'px'; }
+$('chin').addEventListener('input',chGrow);
+$('chin').addEventListener('focus',()=>setTimeout(()=>{ $('chat').scrollTop=$('chat').scrollHeight; },350));
+$('chin').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover:hover) and (pointer:fine)').matches){ e.preventDefault(); chSend(); } });
+let chTick=0;
+setInterval(()=>{ if(document.hidden) return; chTick++;
+  if(chOpen()&&CH.on&&!CH.p.some(m=>m.wt)) chPull();
+  else if(A&&A.th&&stack[stack.length-1]==='adm'&&chTick%4===0) loadAdm(true); },7000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&chOpen()&&CH.on) chPull(); });
+function chBadge(){ const b=$('chn'); if(b) b.innerHTML=OD.un?`<small class="nw1">${OD.un}</small>`:''; }
 async function loadAdm(quiet){
   if(!TXON) return false;
   if(!quiet){ AREF=1; renderAdm(); }
@@ -1380,14 +1495,15 @@ function renderAdm(){
   vswMark();
   if(!A){ $('admgo').innerHTML=''; return; }
   const L=A.items||[], news=L.filter(x=>x.st==='new'), unpaid=L.filter(x=>x.st!=='new'&&!x.p&&!x.mn), P=A.past, D=A.debt;
-  const nw=news.length;
-  $('admgo').innerHTML=`<button class="big ghost admgo" data-go="adm">⚙️ Кабинет Ольги${nw?` · ${nw} ${nw===1?'заявка ждёт':'заявки ждут'}`:''}</button>`;
+  const nw=news.length, unr=(A.th||[]).reduce((s,x)=>s+x.un,0);
+  $('admgo').innerHTML=`<button class="big ghost admgo" data-go="adm">⚙️ Кабинет Ольги${nw?` · ${nw} ${nw===1?'заявка ждёт':'заявки ждут'}`:''}${unr?` · 💬 ${unr}`:''}</button>`;
   document.querySelectorAll('#adm [data-amore]').forEach(x=>x.classList.toggle('on',!!AOPEN));
   const wait='<div class="wait"><i></i>Секунду…</div>';
   const tab=(k,l,n)=>`<button class="${ATAB===k?'on':''}" data-atab="${k}">${l}${n?`<b>${n}</b>`:''}</button>`;
   let body='';
   if(ATAB==='q'){
     const parts=[];
+    if(unr) parts.push(`<button data-atab="c">${unr} ${plr(unr,'сообщение','сообщения','сообщений')} от клиенток</button>`);
     if(nw) parts.push(`${nw} ${plr(nw,'заявка','заявки','заявок')} без подтверждения`);
     if(unpaid.length) parts.push(`${unpaid.length} ${plr(unpaid.length,'бронь не оплачена','брони не оплачены','броней не оплачено')}`);
     if(D&&D.length) parts.push(`<button data-atab="p">${D.length} ${plr(D.length,'прошедшая','прошедшие','прошедших')} с незакрытым остатком</button>`);
@@ -1401,14 +1517,15 @@ function renderAdm(){
     const last=isoD(new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+6)), later=L.filter(x=>x.d>last);
     body=h+(later.length?`<div class="sec">Дальше</div>${later.map(b=>aCard(b)).join('')}`:'');
   } else if(ATAB==='c'){
+    const TH=A.th||[], th=TH.length?TH.map(x=>`<button class="acl chb" data-chat="${esc(x.u)}" data-nm="${esc(x.nm)}"><div class="av">${esc(x.nm.replace('🧪 ТЕСТ · ','').slice(0,1).toUpperCase())}</div><div class="tx"><b>${esc(x.nm)}</b><span>${x.w==='o'?'Вы: ':''}${esc(x.l)}</span>${x.bk?`<span>запись ${esc(x.bk)}</span>`:''}</div>${x.un?`<div class="un">${x.un}</div>`:`<div class="when">${esc(chDay(x.a)==='сегодня'?x.a.slice(11,16):x.a.slice(8,10)+'.'+x.a.slice(5,7))}</div>`}</button>`).join(''):'';
     const M=new Map();
     [...L,...(P||[])].forEach(b=>{ const k=(b.nm||'').trim()||('№'+b.i); if(!M.has(k)) M.set(k,[]); M.get(k).push(b); });
-    body=[...M.entries()].map(([nm,xs])=>{ const f=xs.find(b=>L.includes(b)), p=xs.find(b=>!L.includes(b));
+    body=(A.th?`<div class="sec">Переписки</div>${th||'<div class="empty">Клиентки пока не писали.</div>'}<div class="sec">Все клиентки</div>`:'')+([...M.entries()].map(([nm,xs])=>{ const f=xs.find(b=>L.includes(b)), p=xs.find(b=>!L.includes(b));
       const line=f?`${fmtDay(f.d)}, ${hm(f.s)} · ${esc(f.t)}${f.st==='new'?' · ждёт подтверждения':(!f.p&&!f.mn)?' · бронь не оплачена':''}`
         :`была ${fmtDay(p.d)} · ${esc(p.t)}${p.pd?'':' · остаток не закрыт'}`;
       const m=xs.map(b=>(b.b||[]).find(x=>isMsg(x[1]))).find(Boolean);
       return `<div class="acl"><div class="av">${esc(nm.replace('№','').slice(0,1).toUpperCase())}</div><div class="tx"><b>${esc(nm)}</b><span>${line}</span></div>${m?`<button data-cb="${esc(m[1])}" data-l="${esc(m[0])}">💬</button>`:''}</div>`; }).join('')
-      ||'<div class="empty">Клиенток с записями пока нет.</div>';
+      ||'<div class="empty">Клиенток с записями пока нет.</div>');
     if(!P) body+=(TXON?wait:'');
   } else {
     body=!P?(TXON?wait:'<div class="empty">Прошедшие записи — в «⋯ Ещё» → «📋 Записи и оплаты».</div>')
@@ -1418,7 +1535,7 @@ function renderAdm(){
   const ref=TXON?`<button data-aref>${AREF?'Обновляю…':'Обновить'}</button>`:(A.t?'<button data-cb="refresh" data-l="">Обновить</button>':'');
   const tools=(A.tools||[]).filter(([l,c])=>c!=='k:my');
   $('admbox').innerHTML=(AOPEN?`<div id="atools" class="tools">${tools.map(([l,c])=>`<button data-cb="${esc(c)}" data-l="${esc(l)}">${esc(l)}</button>`).join('')}</div>`:'')
-    +`<div class="aseg">${tab('q','Заявки',nw)}${tab('w','Неделя')}${tab('c','Клиентки')}${tab('p','Прошлые',D&&D.length?D.length:0)}</div>`
+    +`<div class="aseg">${tab('q','Заявки',nw)}${tab('w','Неделя')}${tab('c',A.th?'Чаты':'Клиентки',unr)}${tab('p','Прошлые',D&&D.length?D.length:0)}</div>`
     +body
     +`<div class="anote" style="margin-top:12px"><span>${A.t?`Данные на ${esc(A.t)}. `:''}${TXON?'Нажатие выполняет бот, ответ появится здесь же.':'Кнопка выполняется в чате бота — так же, как кнопка под сообщением.'} Тревоги, вечерний отчёт и напоминания по-прежнему приходят в чат.</span>${ref}</div>`;
 }
@@ -1477,10 +1594,20 @@ document.addEventListener('click',e=>{
   const q=t.closest('.qa .q'); if(q){ q.parentNode.classList.toggle('open'); return; }
   if(t.closest('[data-gift]')) return send({k:'gift',b:0});
   if(t.closest('[data-olga]')) return openOlga();
+  if(t.closest('[data-csend]')) return chSend();
+  if(t.closest('[data-cre]')){ CH.err=0; chRender(); return chPull(true); }
+  const cr=t.closest('[data-crty]'); if(cr){ const m=CH.p.find(x=>x.key===cr.dataset.crty); if(m) chPost(m); return; }
+  const cl=t.closest('[data-cload]'); if(cl){ cl.textContent='Открываю…'; chFile(+cl.dataset.cload).then(ok=>{ if(!ok){ $('chl')._h=''; chRender(); } }); return; }
+  const ci=t.closest('[data-cimg]'); if(ci) return openUrl(ci.dataset.cimg);
+  if(t.closest('[data-catt]')){ CH.warn=CH.peer?'Фото или голосовое клиентке — ответом (свайп) на уведомление о её сообщении в чате с ботом. Здесь оно тоже появится.'
+      :'Фото, голосовое или файл пришлите в чат с ботом — они сразу появятся здесь и у Ольги.'; chRender(true); return; }
+  const cp=t.closest('button[data-chat]'); if(cp&&cp.dataset.chat) return openChat(cp.dataset.chat,cp.dataset.nm);
   if(t.closest('[data-mine]')) return send({k:'me',b:0});
   const qb=t.closest('[data-qb]'); if(qb){ const i=qb.dataset.qb.indexOf('|'), mid=qb.dataset.qb.slice(0,i), cb=qb.dataset.qb.slice(i+1);
     if(cb==='home'){ while(stack.length>1) show(stack[stack.length-2],true); return; }
     if(cb==='book') return show('book');
+    if(cb==='ow') return openChat('');
+    if(chPeer(cb)&&A&&A.th) return openChat(chPeer(cb));
     if(cb==='prices') return show('svc');
     return txGo('qb-'+mid+'-'+b64u(cb), RT); }
   const pb=t.closest('[data-pay]'); if(pb){ try{ TG.openLink(pb.dataset.pay); }catch(e){ window.open(pb.dataset.pay,'_blank'); } return payWatch(pb.dataset.inv); }
@@ -1498,7 +1625,8 @@ document.addEventListener('click',e=>{
   const ed=t.closest('[data-aed]'); if(ed){ const r=ed.closest('.req'), i=+r.dataset.i; AOP.has(i)?AOP.delete(i):AOP.add(i); r.classList.toggle('open'); return; }
   if(t.closest('[data-aref]')){ if(!AREF) loadAdm(false); return; }
   if(t.closest('[data-amore]')){ AOPEN=!AOPEN; renderAdm(); if(AOPEN) $('adm').scrollTop=0; return; }
-  const cbb=t.closest('[data-cb]'); if(cbb) return send({k:'adm',c:cbb.dataset.cb,l:cbb.dataset.l||''});
+  const cbb=t.closest('[data-cb]'); if(cbb&&A&&A.th&&chPeer(cbb.dataset.cb)) return openChat(chPeer(cbb.dataset.cb),((cbb.closest('.acl')||cbb).querySelector('.tx b')||{}).textContent);
+  if(cbb) return send({k:'adm',c:cbb.dataset.cb,l:cbb.dataset.l||''});
   const g=t.closest('[data-go]'); if(g){ const id=g.dataset.go; const i=stack.indexOf(id); if(i>=0&&i<stack.length-1){ while(stack.length-1>i) show(stack[stack.length-2],true); return; } return show(id); }
   if(t.closest('[data-back]')) return show(stack[stack.length-2]||'home',true);
 });
@@ -1520,17 +1648,20 @@ try{ if(CSOK()) TG.CloudStorage.getItem('fs',(e,v)=>{ if(!e&&v!=null&&v!==''&&FS
 if(FD){ const hb=document.querySelector('#home .pad > .big[data-go="book"]');
   if(hb){ hb.classList.add('green'); hb.insertAdjacentHTML('beforebegin','<button class="big" data-go="free">📅 Проверить свободные даты</button><div class="fdsub">Просто посмотреть — ни к чему не обязывает</div>'); } }
 renderServices(); renderBook(); renderInfo(); renderMy(); renderAdm(); renderPort(); ev('open');
-if(TXON&&!A&&!OD.cv&&(OD.ad||(TG&&TG.initData))) loadAdm(true);   // ad — админ, кабинет не влез в ссылку
+if(TXON&&!OD.cv&&((A&&!A.th)||(!A&&(OD.ad||(TG&&TG.initData))))) loadAdm(true);   // ad — админ, кабинет не влез в ссылку
 // записи клиентки — свежие при каждом открытии: копий в чат больше нет, и ссылка зелёной кнопки может отставать (02.12.2026)
-if(TXON&&!A&&!INMX) txData('md').then(j=>{ if(j&&j.od&&Array.isArray(j.od.b)){ OD.b=j.od.b; if(j.od.pay!=null) OD.pay=j.od.pay; renderMy(); renderInfo(); } });
+if(TXON&&!A&&!INMX) txData('md').then(j=>{ if(j&&j.od&&Array.isArray(j.od.b)){ OD.b=j.od.b; if(j.od.pay!=null) OD.pay=j.od.pay; OD.un=chOpen()?0:j.od.un; renderMy(); renderInfo(); chBadge(); } });
 if(INMX){ const sp=String((MX.initDataUnsafe&&MX.initDataUnsafe.start_param)||'');
   // файл бот заливает в фоне за 2–5 с — если ещё нет, пробуем снова
   const getD=n=>fetch('d/'+sp.slice(1)+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status))
-    .then(d=>{ if(d&&typeof d==='object'){ delete d.adm; Object.assign(OD,d); renderInfo(); renderMy(); } })
+    .then(d=>{ if(d&&typeof d==='object'){ delete d.adm; Object.assign(OD,d); if(chOpen()) OD.un=0; renderInfo(); renderMy(); chBadge(); } })
     .catch(()=>{ if(n<8) setTimeout(()=>getD(n+1),1500); });
-  if(/^[df][A-Za-z0-9_-]{16,40}$/.test(sp)) getD(0); }
+  if(/^[dfc][A-Za-z0-9_-]{16,40}$/.test(sp)) getD(0); }
 // открытие сразу на экране (?go=) — без сдвига: приложение открывается чистым экраном, главная под ним скрыта
 // MAX: кнопка на «f» — это и есть «Проверить свободные даты»
+const SP=INMX?String((MX.initDataUnsafe&&MX.initDataUnsafe.start_param)||''):'';
+if(QS.get('go')==='chat'||/^c[A-Za-z0-9_-]{16,40}$/.test(SP)){ const sh=$('shell'); sh.classList.add('noanim'); if(QS.get('c')&&OD.ad) show('adm'); openChat(OD.ad?(QS.get('c')||''):''); void sh.offsetWidth;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.remove('noanim'))); }
 const go=QS.get('go')||(FD&&INMX&&/^f/.test(String((MX.initDataUnsafe&&MX.initDataUnsafe.start_param)||''))?'free':''); if(go&&['my','svc','book','faq','rev','cont','pay','maxs','port'].concat(A?['adm']:[]).concat(FD?['free']:[]).includes(go)){   // кабинет — только с данными админа в ссылке
   const sh=$('shell'); sh.classList.add('noanim'); show(go); void sh.offsetWidth;
   requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.remove('noanim'))); }
