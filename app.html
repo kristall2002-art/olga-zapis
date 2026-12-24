@@ -354,7 +354,7 @@ html.dk .cb:not(.me){box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 .req .chips span{font-size:.7188rem;border-radius:.5rem;padding:.125rem .5rem;background:var(--chip);color:var(--blue)}
 .req .acts{display:grid;gap:.375rem}
 .req .acts button{min-height:2.625rem;border-radius:.75rem;font-size:.875rem;font-weight:500;background:var(--chip);color:var(--blue);padding:.25rem .375rem;line-height:1.15;text-align:center}
-.req .acts button.ok{background:var(--ok);color:#fff} .req .acts button.pr{background:var(--btn);color:#fff}
+.req .acts button.del{background:#fbeceb;color:#b3412f} .req .acts button.ok{background:var(--ok);color:#fff} .req .acts button.pr{background:var(--btn);color:#fff}
 .req .more{display:none;margin-top:.5rem} .req.open .more{display:flex}
 .req.open [data-aed]{background:var(--btn);color:#fff}
 .ab{display:flex;flex-wrap:wrap;gap:.375rem}
@@ -1101,7 +1101,7 @@ function show(id,back){
   if(BB){ try{ stack.length>1?BB.show():BB.hide(); }catch(e){} }
   if(id==='way'){ const im=$('wayimg'); if(im&&!im.src) im.src='img/way.svg?v=1'; }
   if(id==='free'&&!back) openFree();
-  if(id==='adm'&&A&&TXON&&!A.past) loadAdm(true);      // прошедшие и «не закрыт остаток» — для плашки «Ждут вас»
+  if(id==='adm'&&A&&TXON&&(back||!A.past)) loadAdm(true);      // после любого действия — свежие данные; прошедшие и «не закрыт остаток» — для плашки «Ждут вас»
   vswMark(); deepMark();
 }
 // «🏠 Домой» в шапке — когда до главной больше одного «Назад» (слово Сергея 01.12.2026: дальше двух экранов — одним нажатием домой)
@@ -1465,11 +1465,12 @@ async function loadAdm(quiet){
 const plr=(n,a,b,c)=>{ const m=n%10, h=n%100; return m===1&&h!==11?a:m>=2&&m<=4&&(h<10||h>=20)?b:c; };
 const rubs=b=>b.rub?`${b.ax?'от ':''}${String(b.rub).replace(/\B(?=(\d{3})+(?!\d))/g,' ')} ₽`:'';
 const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const isOk=c=>/^z:a:ok:|^k:ok:/.test(c), isMsg=c=>/^rp:|^mx:r:/.test(c), isPay=c=>/psend/.test(c), isNo=c=>/^z:a:no:|^k:no:/.test(c);
+const isOk=c=>/^z:a:ok:|^k:ok:/.test(c), isMsg=c=>/^rp:|^mx:r:/.test(c), isPay=c=>/psend/.test(c), isNo=c=>/^z:a:no:|^k:no:|^k:del:/.test(c), isDel=c=>/^k:(un)?del:/.test(c);
 // карточка заявки как на макете: имя и статус, услуга · день · сумма, главная кнопка, «Изменить» (остальные кнопки карточки), 💬
 function aCard(b,past){
   let cls, st;
-  if(past) [cls,st]=b.pd?['ok','оплачено полностью']:['warn','остаток не закрыт'];
+  if(b.st==='del') [cls,st]=['new','удалена'];
+  else if(past) [cls,st]=b.pd?['ok','оплачено полностью']:['warn','остаток не закрыт'];
   else if(b.st==='new') [cls,st]=['new','новая'];
   else if(!b.p&&!b.mn) [cls,st]=['warn','бронь не оплачена'];
   else if(b.p&&b.f) [cls,st]=['ok','всё готово'];
@@ -1481,13 +1482,14 @@ function aCard(b,past){
   const ch=[`№${b.i}`]; if(!past&&b.p&&!b.f) ch.push('анкеты нет'); if(b.mn) ch.push('внесена вручную'); if(b.mx) ch.push('из MAX'); if(b.x) ch.push('проба');
   const B=b.b||[];
   let prim=b.st==='new'?B.find(x=>isOk(x[1])):(!past&&!b.p&&!b.mn)?B.find(x=>isPay(x[1])):null;
-  const msg=B.find(x=>isMsg(x[1])), rest=B.filter(x=>x!==prim&&x!==msg);
+  const msg=B.find(x=>isMsg(x[1])), del=B.find(x=>isDel(x[1])), rest=B.filter(x=>x!==prim&&x!==msg&&x!==del);
   const bt=(x,cl,lab)=>`<button class="${cl||''}" data-cb="${esc(x[1])}" data-l="${esc(x[0])}">${lab||esc(x[0])}</button>`;
   const cells=[];
   if(prim) cells.push(bt(prim,isOk(prim[1])?'ok':'pr',isOk(prim[1])?'✓ Подтвердить':isPay(prim[1])?'💳 Ссылка на оплату':null));
   if(rest.length) cells.push(`<button data-aed>${prim?'Изменить':'⚙️ Действия'}</button>`);
   if(msg) cells.push(bt(msg,'','💬'));
-  const cols=cells.length===3?'2fr 1fr 1fr':cells.length===2?(prim?'2fr 1fr':'3fr 1fr'):'1fr';
+  if(del) cells.push(bt(del,b.st==='del'?'':'del',b.st==='del'?'↩️ Вернуть':'🗑 Удалить'));
+  const cols=cells.length>3?'1fr 1fr':cells.length===3?(prim?'1fr 1fr':'2fr 1fr 2fr'):cells.length===2?(prim?'2fr 1fr':msg&&!del?'3fr 1fr':'1fr 1fr'):'1fr';
   return `<div class="req${AOP.has(b.i)?' open':''}" data-i="${b.i}"><div class="top"><b>${esc(b.nm||'Клиентка')}</b><span class="st ${cls}">${st}</span></div>`
     +`<div class="m">${meta}</div><div class="chips">${ch.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`
     +(cells.length?`<div class="acts" style="grid-template-columns:${cols}">${cells.join('')}</div>`:'')
@@ -1531,7 +1533,8 @@ function renderAdm(){
   } else {
     body=!P?(TXON?wait:'<div class="empty">Прошедшие записи — в «⋯ Ещё» → «📋 Записи и оплаты».</div>')
       :`<div class="sec">Не закрыт остаток</div>${D&&D.length?D.map(b=>aCard(b,1)).join(''):'<div class="empty">Все прошедшие записи оплачены полностью.</div>'}`
-       +`<div class="sec">Прошедшие за месяц</div>${P.length?P.map(b=>aCard(b,1)).join(''):'<div class="empty">За прошедший месяц записей не было.</div>'}`;
+       +`<div class="sec">Прошедшие за месяц</div>${P.length?P.map(b=>aCard(b,1)).join(''):'<div class="empty">За прошедший месяц записей не было.</div>'}`
+       +(A.gone&&A.gone.length?`<div class="sec">Удалённые</div>${A.gone.map(b=>aCard(b,1)).join('')}`:'');
   }
   const ref=TXON?`<button data-aref>${AREF?'Обновляю…':'Обновить'}</button>`:(A.t?'<button data-cb="refresh" data-l="">Обновить</button>':'');
   const tools=(A.tools||[]).filter(([l,c])=>c!=='k:my');
