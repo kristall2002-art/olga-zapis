@@ -988,7 +988,7 @@ function nwShow(p,title){ NWP=[p,title];
 function resShow(title,html){ RT=title||RT; $('resh').textContent=RT; $('resbox').innerHTML=html; if(stack[stack.length-1]!=='res') show('res'); $('res').scrollTop=0; }
 async function txGo(p,title,quiet){
   if(INTG&&!WA&&!quiet&&/^zp-/.test(p)&&canAsk()){ if(!(await askWrite())){ nwShow(p,title); return null; } }
-  const my=++RQ, r=rid();
+  const my=++RQ, r=rid(), was=!quiet&&stack[stack.length-1]==='res'?[RT,[...$('resbox').childNodes],$('res').scrollTop]:null;
   if(!quiet) resShow(title,'<div class="wait"><i></i>Секунду…</div>');
   try{ const q=await apiGet(TXP+'?p='+encodeURIComponent(p)+'&d='+encodeURIComponent(TXD)+'&r='+r); if(!q.ok&&q.status!==204) throw 0; }
   catch(e){ if(my===RQ&&!quiet) resShow(title,'<div class="empty">Не получается связаться с записью. Проверьте интернет и нажмите ещё раз'+(title==='Кабинет'?'':' — или напишите Ольге в чате с ботом')+'.</div>'); return null; }
@@ -996,7 +996,9 @@ async function txGo(p,title,quiet){
   while(Date.now()-t0<45000){ await sleep(Date.now()-t0<8000?600:1500); if(my!==RQ) return null;
     try{ const q=await apiGet('r/'+r+'.json?t='+Date.now(),6000); if(q.ok){ const j=await q.json(); if(my!==RQ) return null;
       if(j.nw){ WA=false; if(!quiet) nwShow(p,title); return j; }
-      if(!quiet) resRender(j); return j; } }catch(e){} }
+      // отказ бота на экране с кнопками: экран остаётся как был, слова бота — строкой поверх него
+      if(!quiet&&j.note&&was&&!(j.msgs||[]).length){ resShow(was[0],''); $('resbox').replaceChildren(...was[1]); $('res').scrollTop=was[2]; toast(j.note,5000); return j; }
+      if(!quiet){ resRender(j); if(j.note&&(j.msgs||[]).length) toast(j.note,5000); } return j; } }catch(e){} }
   if(my===RQ&&!quiet) resShow(title,'<div class="empty">Ответ задерживается. Подождите минуту и нажмите ещё раз — сделанное не потеряется.</div><div class="rnav"><button data-mine>🗓 Мои записи</button><button data-home>🏠 Домой</button></div>');
   return null;
 }
